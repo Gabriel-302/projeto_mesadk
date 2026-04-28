@@ -1,9 +1,11 @@
 //! WiFiManager.cpp
 #include <Arduino.h>
 #include <WiFi.h>
+#include <WiFiClient.h>
 #include <WiFiClientSecure.h>
 #include "WiFiManager.h"
 #include "secrets.h"
+#include "DebugManager.h"
 
 bool wifiEstaConectado()
 {
@@ -12,9 +14,9 @@ bool wifiEstaConectado()
 
 void conectarWiFi()
 {
-    Serial.println("=======================");
-    Serial.println("Iniciando conexão Wifi...");
-    Serial.println("=======================");
+    debugInfo("=======================");
+    debugInfo("Iniciando conexão Wifi...");
+    debugInfo("=======================");
     // Configura o ESP32 como station.
     // Ou seja, ele vai se conectar a um roteador existente.
     WiFi.mode(WIFI_STA);
@@ -22,7 +24,7 @@ void conectarWiFi()
     // Inicia a conexão com SSID e senha.
     WiFi.begin(WIFI_SSID, WIFI_SENHA);
 
-    Serial.println("Conectando...");
+    debugInfo("Conectando...");
 
     int tentativasWiFi = 0;
     const int maxTentativasWiFi = 30;
@@ -32,23 +34,23 @@ void conectarWiFi()
         ;
     {
         delay(500);
-        Serial.println(".");
+        debugInfoSemLinha(".");
         tentativasWiFi++;
     }
 
-    Serial.println();
+    debugInfo("");
 
     if (WiFi.status() == WL_CONNECTED)
     {
-        Serial.println("WiFi conectado com sucesso!");
-        Serial.print("Endereço IP: ");
-        Serial.println(WiFi.localIP());
+        debugInfo("WiFi conectado com sucesso!");
+        debugInfo("Endereço IP: ");
+        debugInfo(String(WiFi.localIP()));
     }
 
     else
     {
-        Serial.println("Falha ao conectar no WiFi.");
-        Serial.println("Verifique SSID, Senha e Sinal de Rede");
+        debugErro("Falha ao conectar no WiFi.");
+        debugErro("Verifique SSID, Senha e Sinal de Rede");
     }
 }
 
@@ -56,11 +58,11 @@ void garantirWiFiConectado()
 {
     if (WiFi.status() != WL_CONNECTED)
     {
-        Serial.println("WiFi desconectado. Tentando reconectar...");
+        debugErro("WiFi desconectado. Tentando reconectar...");
         conectarWiFi();
     }
     if (WiFi.status() != WL_CONNECTED)
     {
-        Serial.println("Não foi possível reconectar ao WiFi.");
+        debugErro("Não foi possível reconectar ao WiFi.");
     }
 }
