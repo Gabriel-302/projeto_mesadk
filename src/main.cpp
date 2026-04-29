@@ -1,8 +1,8 @@
 /*
 Autor: Gabriel Expindola
 Projeto: Conexão MQTT
-Descrição: 
-Data: 24/04/2026
+Descrição: Conecta e interage com objetos via MQTT
+Data: 29/04/2026
 
 */
 
@@ -11,16 +11,28 @@ Data: 24/04/2026
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include "WiFiManager.h"
+#include "MqttManager.h"
+#include "DebugManager.h"
 
+void tratarMensagemRecebida(const char* topico, const String& mensagem);
 
 void setup() {
-  Serial.begin(9600);
+  configurarDebug();
   conectarWiFi();
+  configurarMQTT();
+  registrarCallbackMensagem(tratarMensagemRecebida);
+  conectarMQTT();
 }
 
 void loop() {
   garantirWiFiConectado();
+  garantirMQTTConectado();
+  loopMQTT();
 }
 
 
 
+void tratarMensagemRecebida(const char* topico, const String& mensagem)
+{
+
+}
