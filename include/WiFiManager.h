@@ -5,5 +5,6 @@
 
 void conectarWiFi();
 void garantirWiFiConectado();
+bool wifiEstaConectado();
 
 #endif
