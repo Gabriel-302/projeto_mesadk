@@ -1,6 +1,8 @@
 #include <Arduino.h>
 #include "MqttManager.h"
 #include <PubSubClient.h>
+
+//todo talvez precise ser cpp em vez de h no secrets
 #include "secrets.h"
 #include "WiFiManager.h"
 #include <WiFiClient.h>
@@ -101,7 +103,7 @@ void configurarMQTT()
     debugInfo("Callback interno do MQTT configurado.");
 }
 
-void conectaMQTT()
+void conectarMQTT()
 {
     if (!wifiEstaConectado())
     {
@@ -228,7 +230,7 @@ void publicarMensagemNoTopico(int indiceTopico, const char* mensagem)
     publicarMensagem(topico, mensagem);
 }
 
-bool mqttEstaConectado()
+bool MQTTEstaConectado()
 {
     return mqttClient.connected();  
 }

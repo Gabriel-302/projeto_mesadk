@@ -72,3 +72,6 @@ void configurarDebug()
     }
     debugInfo("=================");
 }
+
+
+//todo criar a função obterNivelDebugAtual;
