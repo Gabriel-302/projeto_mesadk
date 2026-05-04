@@ -31,20 +31,20 @@ void conectarWiFi()
 
     // Aguarda a conexão por até 30 tentativas.
     while (WiFi.status() != WL_CONNECTED && tentativasWiFi < maxTentativasWiFi)
-        ;
     {
         delay(500);
         debugInfoSemLinha(".");
         tentativasWiFi++;
     }
 
-    debugInfo("");
+    debugInfoSemLinha("");
 
     if (WiFi.status() == WL_CONNECTED)
     {
         debugInfo("WiFi conectado com sucesso!");
-        debugInfo("Endereço IP: ");
-        debugInfo(String(WiFi.localIP()));
+        debugInfoSemLinha("Endereço IP: ");
+        debugInfoSemLinha(WiFi.localIP().toString());
+        debugInfoSemLinha("\n \r");
     }
 
     else

@@ -34,7 +34,7 @@ void debugInfoSemLinha(const String &mensagem)
 {
     if (nivelDebugAtual >= DEBUG_TUDO)
     {
-        Serial.println(mensagem);
+        Serial.print(mensagem);
     }
 }
 
