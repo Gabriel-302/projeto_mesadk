@@ -85,14 +85,23 @@ void configurarMQTT()
 
     else if (MQTT_USAR_TLS)
     {
-        // TODO: IMPLEMENTAR CONEXÃO COM CERTIFICADO
-    }
+        
+        debugInfo("Modo selecionado: MQTT com TLS");
 
-    else // conectar broker sem certificado
-    {
-        debugInfo("Modo selecionado: MQTT sem TLS.");
+        if(strlen(MQTT_CERTIFICADO_CA) > 100)
+        {
+            debugInfo("Certificado CA do broker MQTT configurado.");
+            wifiClientSecure.setCACert(MQTT_CERTIFICADO_CA);
+        }
 
-        mqttClient.setClient(wifiCliente);
+        else
+        {
+            debugErro("Certificado CA do MQTT não configurado. Usando setInsecure apenas para teste");
+            wifiClientSecure.setInsecure();
+        }
+    
+
+        mqttClient.setClient(wifiClientSecure);
         mqttClient.setServer(MQTT_BROKER, MQTT_PORTA);
 
         debugInfo("Broker MQTT: " + String(MQTT_BROKER));

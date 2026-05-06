@@ -1,11 +1,10 @@
 /*
-Autor: Gabriel Expindola
-Projeto: Conexão MQTT
-Descrição: Conecta e interage com objetos via MQTT
-Data: 29/04/2026
+Autores: 
+Projeto: 
+Descrição: 
+Data: 
 
 */
-
 
 #include <Arduino.h>
 #include <WiFi.h>
@@ -16,11 +15,11 @@ Data: 29/04/2026
 #include <ArduinoJson.h>
 #include <Adafruit_NeoPixel.h>
 
-
+const int PINO_LAMPADA = 8;
 const int PINO_LED_RGB = 48;
 const int QUANTIDADE_LEDS = 1;
 
-const char TOPICO_COMANDO[]= "senai/gabrielexpindola/esp32/comando";
+const char TOPICO_COMANDO[]= "senai134/gabrielexpindola/esp32/comando";
 
 Adafruit_NeoPixel ledRGB(
   QUANTIDADE_LEDS,
@@ -34,6 +33,8 @@ void alterarCorLed(int vermelho, int verde, int azul);
 void configurarLedRGB();
 
 
+
+
 void setup() {
   configurarDebug();
   configurarLedRGB(); // begin e manda apagar
@@ -41,6 +42,7 @@ void setup() {
   configurarMQTT();
   registrarCallbackMensagem(tratarMensagemRecebida);
   conectarMQTT();
+  pinMode(PINO_LAMPADA, OUTPUT);
 }
 
 void loop() {
@@ -100,6 +102,18 @@ void alterarCorLed(int vermelho, int verde, int azul)
   debugInfo("B: " + String(azul));
 }
 
+void alterarEstadoLampada(bool estado)
+{
+  if(estado == true)
+  {
+    digitalWrite(8, HIGH);
+  }
+  else
+  {
+    digitalWrite(8, LOW);
+  }
+}
+
 void tratarJsonComando(const String &mensagem)
 {
   JsonDocument doc;
@@ -126,6 +140,12 @@ void tratarJsonComando(const String &mensagem)
       int azul = doc["led"]["b"].as<int>();
 
       alterarCorLed(vermelho,verde,azul);
+    }
+    if(doc["lampada"].is<JsonObject>())
+    {
+    bool estado = doc["lampada"].as<bool>();
+    
+    alterarEstadoLampada(estado);
     }
   }
 

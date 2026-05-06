@@ -25,7 +25,7 @@ extern const char *MQTT_SENHA;
 
 extern const bool MQTT_USAR_TLS;
 
-extern const char *MQTT_CERTIFICADO_CA;
+extern const char MQTT_CERTIFICADO_CA[];
 
 extern const char *TOPICOS_PUBLICAR[];
 
