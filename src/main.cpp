@@ -3,7 +3,6 @@ Autores:
 Projeto: 
 Descrição: 
 Data: 
-
 */
 
 #include <Arduino.h>
@@ -14,6 +13,7 @@ Data:
 #include "DebugManager.h"
 #include <ArduinoJson.h>
 #include <Adafruit_NeoPixel.h>
+#include "LED.h"
 
 const int PINO_LAMPADA = 8;
 const int PINO_LED_RGB = 48;
@@ -24,25 +24,24 @@ const char TOPICO_COMANDO[]= "senai134/gabrielexpindola/esp32/comando";
 Adafruit_NeoPixel ledRGB(
   QUANTIDADE_LEDS,
   PINO_LED_RGB,
-  NEO_GRB + NEO_KHZ800 // 82, neo_khz800 e 400 afetam a velocidade
+  NEO_GRB + NEO_KHZ800
 );
 
 void tratarMensagemRecebida(const char* topico, const String& mensagem);
 void tratarJsonComando(const String &mensagem);
 void alterarCorLed(int vermelho, int verde, int azul);
 void configurarLedRGB();
-
-
-
+void alterarEstadoLampada(bool estado);
 
 void setup() {
   configurarDebug();
-  configurarLedRGB(); // begin e manda apagar
+  pinMode(PINO_LAMPADA, OUTPUT);
+  alterarEstadoLampada(false); 
+  configurarLedRGB();
   conectarWiFi();
   configurarMQTT();
   registrarCallbackMensagem(tratarMensagemRecebida);
   conectarMQTT();
-  pinMode(PINO_LAMPADA, OUTPUT);
 }
 
 void loop() {
@@ -51,7 +50,7 @@ void loop() {
   loopMQTT();
 }
 
-
+// ================= MQTT =================
 
 void tratarMensagemRecebida(const char* topico, const String& mensagem)
 {
@@ -75,16 +74,18 @@ void tratarMensagemRecebida(const char* topico, const String& mensagem)
   }
 
   debugErro("Tópico não tratado: " + String(topico));
-
 }
+
+// ================= LED RGB =================
 
 void configurarLedRGB()
 {
   ledRGB.begin();
-  ledRGB.setBrightness(80); //Colocamos a qtd do brilho para o led de 0 a 255
+  ledRGB.setBrightness(80);
   ledRGB.clear();
-  ledRGB.show(); // envia pro led
-  debugInfo("LED RGB configurado no GPIO" + String(PINO_LED_RGB));
+  ledRGB.show();
+
+  debugInfo("LED RGB configurado no GPIO " + String(PINO_LED_RGB));
 }
 
 void alterarCorLed(int vermelho, int verde, int azul)
@@ -96,27 +97,22 @@ void alterarCorLed(int vermelho, int verde, int azul)
   ledRGB.setPixelColor(0, ledRGB.Color(vermelho, verde, azul));
   ledRGB.show();
 
-  debugInfo("Cor aplicada no led RGB.");
-  debugInfo("R: " + String(vermelho));
-  debugInfo("G: " + String(verde));
-  debugInfo("B: " + String(azul));
+  debugInfo("Cor aplicada no LED RGB");
 }
+
+// ================= LÂMPADA =================
 
 void alterarEstadoLampada(bool estado)
 {
-  if(estado == true)
-  {
-    digitalWrite(8, HIGH);
-  }
-  else
-  {
-    digitalWrite(8, LOW);
-  }
+  digitalWrite(PINO_LAMPADA, estado ? HIGH : LOW);
 }
+
+// ================= JSON =================
 
 void tratarJsonComando(const String &mensagem)
 {
   JsonDocument doc;
+
   DeserializationError erro = deserializeJson(doc, mensagem);
 
   if(erro)
@@ -128,26 +124,26 @@ void tratarJsonComando(const String &mensagem)
 
   if(doc["led"].is<JsonObject>())
   {
-    if(!doc["led"]["r"].is<int>() || !doc["led"]["g"].is<int>() || !doc["led"]["b"].is<int>())
+    if(doc["led"]["r"].is<int>() &&
+       doc["led"]["g"].is<int>() &&
+       doc["led"]["b"].is<int>())
     {
-      debugErro("JSON incompleto/inválido.");
-      return;
+      int vermelho = doc["led"]["r"];
+      int verde = doc["led"]["g"];
+      int azul = doc["led"]["b"];
+
+      alterarCorLed(vermelho, verde, azul);
     }
     else
     {
-      int vermelho = doc["led"]["r"].as<int>();
-      int verde = doc["led"]["g"].as<int>();
-      int azul = doc["led"]["b"].as<int>();
-
-      alterarCorLed(vermelho,verde,azul);
-    }
-    if(doc["lampada"].is<JsonObject>())
-    {
-    bool estado = doc["lampada"].as<bool>();
-    
-    alterarEstadoLampada(estado);
+      debugErro("JSON do LED inválido.");
     }
   }
 
+  if(doc["lampada"].is<bool>())
+  {
+    bool estado = doc["lampada"];
+    alterarEstadoLampada(estado);
+    debugInfo("Estado da lâmpada: " + String(estado ? "ON" : "OFF"));
+  }
 }
-
