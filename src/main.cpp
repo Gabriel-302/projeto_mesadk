@@ -13,7 +13,7 @@ Data:
 #include "DebugManager.h"
 #include <ArduinoJson.h>
 #include <Adafruit_NeoPixel.h>
-#include "LED.h"
+#include <LED.h>
 
 const int PINO_LAMPADA = 8;
 const int PINO_LED_RGB = 48;
